@@ -36,6 +36,14 @@ jobs:
       - name: Build and Test
         run: mvn -B clean verify
 
+      - name: Upload Surefire Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-test-reports
+          path: target/surefire-reports/
+          if-no-files-found: warn
+
       # Step 4: Upload generated JAR
       - name: Upload JAR Artifact
         if: success()
