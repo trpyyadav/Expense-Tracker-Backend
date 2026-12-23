@@ -10,13 +10,32 @@ on:
     branches:
       - main
 
-# Jobs executed by the workflow
 jobs:
-
   build-and-test:
 
-    # Execution environment
     runs-on: ubuntu-latest
+
+    # MySQL service for CI testing
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: testpassword
+          MYSQL_DATABASE: expense_tracker
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ptestpassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    # Environment variables available to the application
+    env:
+      SPRING_DATASOURCE_URL: jdbc:mysql://localhost:3306/expense_tracker
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: testpassword
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
     steps:
 
@@ -36,6 +55,7 @@ jobs:
       - name: Build and Test
         run: mvn -B clean verify
 
+      # Step 4: Upload Surefire reports
       - name: Upload Surefire Test Reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -44,7 +64,7 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: warn
 
-      # Step 4: Upload generated JAR
+      # Step 5: Upload generated JAR
       - name: Upload JAR Artifact
         if: success()
         uses: actions/upload-artifact@v4
