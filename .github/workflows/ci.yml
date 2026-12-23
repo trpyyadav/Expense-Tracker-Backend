@@ -1,0 +1,46 @@
+name: Spring Boot CI Pipeline
+
+# Events that trigger the workflow
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+# Jobs executed by the workflow
+jobs:
+
+  build-and-test:
+
+    # Execution environment
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Step 1: Download repository code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Configure Java
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Step 3: Build and test
+      - name: Build and Test
+        run: mvn -B clean verify
+
+      # Step 4: Upload generated JAR
+      - name: Upload JAR Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spring-boot-application
+          path: target/*.jar
+          if-no-files-found: error
